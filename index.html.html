@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FocusFlow — Daily Productivity</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ===== CSS VARIABLES & THEMING ===== */
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --text3: #a0a09a;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5ee;
+    --accent2: #d4a843;
+    --accent2-light: #fdf6e3;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --purple: #534ab7;
+    --purple-light: #eeedfe;
+    --card-radius: 16px;
+    --sm-radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --transition: 0.2s ease;
+  }
+  [data-theme="dark"] {
+    --bg: #14140f;
+    --surface: #1e1e18;
+    --surface2: #272720;
+    --border: rgba(255,255,255,0.1);
+    --text: #f0ede4;
+    --text2: #a09e96;
+    --text3: #6b6964;
+    --accent: #52b788;
+    --accent-light: #0d2b1e;
+    --accent2: #e9c46a;
+    --accent2-light: #2a2010;
+    --danger: #e05c4d;
+    --danger-light: #2b1210;
+    --purple: #9b93e8;
+    --purple-light: #1e1b3a;
+  }
+
+  /* ===== RESET ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select { font-family: inherit; }
+
+  /* ===== LAYOUT ===== */
+  .app-wrapper { max-width: 780px; margin: 0 auto; padding: 0 16px 80px; }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .header-left h1 {
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .header-left .date-label {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2);
+    font-size: 16px;
+    transition: var(--transition);
+  }
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+  /* ===== SCORE BANNER ===== */
+  .score-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .score-label { font-size: 13px; color: var(--text2); margin-bottom: 4px; }
+  .score-value { font-family: var(--font-display); font-size: 36px; color: var(--accent); }
+  .score-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+  .streak-pill {
+    background: var(--accent2-light);
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .streak-pill .streak-num { font-family: var(--font-display); font-size: 22px; line-height: 1; }
+  .streak-pill .streak-lbl { font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.5px; }
+  .progress-bar-wrap { margin-top: 12px; background: var(--surface2); border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; margin-top: 8px;
+  }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--text);
+  }
+  .add-btn {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+    transition: var(--transition);
+  }
+  .add-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ===== TASK CARD ===== */
+  .task-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: var(--transition);
+    box-shadow: var(--shadow);
+  }
+  .task-card:hover { border-color: rgba(0,0,0,0.18); }
+  .task-card.done { opacity: 0.55; }
+  .task-card.done .task-name { text-decoration: line-through; color: var(--text3); }
+
+  /* Custom checkbox */
+  .check-wrap { position: relative; flex-shrink: 0; }
+  .check-wrap input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .check-box {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--surface2);
+    color: transparent;
+    font-size: 13px;
+  }
+  .check-wrap input:checked + .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .task-info { flex: 1; min-width: 0; }
+  .task-name { font-size: 15px; font-weight: 500; }
+  .task-meta { font-size: 12px; color: var(--text3); margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+  .task-meta .reminder-badge {
+    background: var(--purple-light);
+    color: var(--purple);
+    border-radius: 50px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .task-actions { display: flex; gap: 6px; }
+  .task-action-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    transition: var(--transition);
+    color: var(--text2);
+  }
+  .task-action-btn:hover { background: var(--danger-light); color: var(--danger); }
+  .task-action-btn.edit:hover { background: var(--accent-light); color: var(--accent); }
+
+  /* Empty state */
+  .empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--card-radius);
+    padding: 32px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+  .empty-state .empty-icon { font-size: 28px; margin-bottom: 10px; }
+
+  /* ===== HABITS ===== */
+  .habits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 28px; }
+  .habit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .habit-card:hover { transform: translateY(-2px); }
+  .habit-card.done {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+  .habit-card .habit-icon { font-size: 24px; margin-bottom: 8px; }
+  .habit-card .habit-name { font-size: 13px; font-weight: 500; }
+  .habit-card .habit-check {
+    position: absolute; top: 8px; right: 8px;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: none; align-items: center; justify-content: center;
+    color: #fff; font-size: 10px;
+  }
+  .habit-card.done .habit-check { display: flex; }
+  .habit-card .habit-del {
+    position: absolute; top: 6px; left: 8px;
+    width: 20px; height: 20px;
+    background: var(--danger-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--danger); font-size: 11px;
+    opacity: 0;
+    transition: var(--transition);
+  }
+  .habit-card:hover .habit-del { opacity: 1; }
+  .habits-count { font-size: 13px; color: var(--text2); margin-top: -4px; margin-bottom: 14px; }
+
+  /* ===== WEEKLY CHART ===== */
+  .weekly-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+  .weekly-card h3 { font-family: var(--font-display); font-size: 18px; margin-bottom: 20px; }
+  .week-bars { display: flex; align-items: flex-end; gap: 10px; height: 100px; }
+  .week-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .week-bar-inner { width: 100%; position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 80px; }
+  .week-bar {
+    width: 100%; border-radius: 6px 6px 0 0;
+    background: var(--accent);
+    min-height: 4px;
+    transition: height 0.5s cubic-bezier(.4,0,.2,1);
+    opacity: 0.85;
+  }
+  .week-bar.today { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+  .week-bar.zero { background: var(--surface2); }
+  .week-pct { font-size: 11px; color: var(--text2); font-weight: 500; }
+  .week-day { font-size: 12px; color: var(--text3); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--card-radius);
+    padding: 28px;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(12px) scale(0.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .modal h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 20px; }
+  .form-field { margin-bottom: 16px; }
+  .form-field label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 6px; }
+  .form-field input, .form-field select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--sm-radius);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: var(--transition);
+  }
+  .form-field input:focus, .form-field select:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+  .btn-secondary {
+    padding: 9px 18px; border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 14px; font-weight: 500;
+    transition: var(--transition);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-primary {
+    padding: 9px 20px; border-radius: 50px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px; font-weight: 500;
+    transition: var(--transition);
+  }
+  .btn-primary:hover { opacity: 0.88; }
+
+  /* ===== CELEBRATION SCREEN ===== */
+  .celebration {
+    display: none;
+    position: fixed; inset: 0;
+    z-index: 200;
+    background: linear-gradient(135deg, #0d2b1e 0%, #1a3a2a 50%, #0a1f15 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 32px;
+  }
+  .celebration.show { display: flex; }
+  .celebration-emoji { font-size: 64px; margin-bottom: 20px; animation: bounce 1s ease infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  .celebration h2 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .celebration p { font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 32px; max-width: 320px; }
+  .celebration-stats {
+    display: flex; gap: 20px; margin-bottom: 36px; flex-wrap: wrap; justify-content: center;
+  }
+  .cel-stat {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 22px;
+    min-width: 90px;
+  }
+  .cel-stat .cs-num { font-family: var(--font-display); font-size: 28px; color: #52b788; }
+  .cel-stat .cs-lbl { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+  .stars {
+    display: flex; gap: 8px; margin-bottom: 28px;
+  }
+  .star { font-size: 28px; animation: starPop 0.4s ease both; }
+  .star:nth-child(2) { animation-delay: 0.1s; }
+  .star:nth-child(3) { animation-delay: 0.2s; }
+  .star:nth-child(4) { animation-delay: 0.3s; }
+  .star:nth-child(5) { animation-delay: 0.4s; }
+  @keyframes starPop { from { transform: scale(0) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .celebration .close-btn {
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+  .celebration .close-btn:hover { background: rgba(255,255,255,0.25); }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .nav-tab {
+    flex: 1; padding: 9px; text-align: center;
+    border-radius: 9px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text2);
+    transition: var(--transition);
+  }
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+
+  /* ===== TAB SECTIONS ===== */
+  .tab-section { display: none; }
+  .tab-section.active { display: block; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(40px);
+    background: var(--text);
+    color: var(--bg);
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-size: 14px;
+    z-index: 300;
+    opacity: 0;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== CONFETTI (CSS-only dots) ===== */
+  .confetti-wrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  @keyframes fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+  .confetti-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: fall linear infinite;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 500px) {
+    .score-banner { grid-template-columns: 1fr; }
+    .streak-pill { flex-direction: row; gap: 8px; }
+    .week-bars { gap: 6px; }
+    .celebration h2 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>FocusFlow</h1>
+      <div class="date-label" id="dateLabel">Loading…</div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="themeToggle" title="Toggle dark mode">☀</button>
+      <button class="icon-btn" id="notifBtn" title="Enable notifications">🔔</button>
+    </div>
+  </div>
+
+  <!-- SCORE BANNER -->
+  <div class="score-banner">
+    <div>
+      <div class="score-label">Today's Progress</div>
+      <div class="score-value" id="scoreValue">0%</div>
+      <div class="score-sub" id="scoreSub">0 of 0 items completed</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+    </div>
+    <div class="streak-pill">
+      <span class="streak-num" id="streakNum">0</span>
+      <span class="streak-lbl">Day Streak 🔥</span>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-tab="tasks">Tasks</button>
+    <button class="nav-tab" data-tab="habits">Habits</button>
+    <button class="nav-tab" data-tab="weekly">Weekly</button>
+  </div>
+
+  <!-- TAB: TASKS -->
+  <div class="tab-section active" id="tab-tasks">
+    <div class="section-head">
+      <h2>Daily Tasks</h2>
+      <button class="add-btn" id="addTaskBtn">+ Add Task</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+
+  <!-- TAB: HABITS -->
+  <div class="tab-section" id="tab-habits">
+    <div class="section-head">
+      <h2>Habits</h2>
+      <button class="add-btn" id="addHabitBtn">+ Add Habit</button>
+    </div>
+    <div class="habits-count" id="habitsCount">0 of 0 completed</div>
+    <div class="habits-grid" id="habitGrid"></div>
+  </div>
+
+  <!-- TAB: WEEKLY -->
+  <div class="tab-section" id="tab-weekly">
+    <div class="weekly-card">
+      <h3>This Week</h3>
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+  </div>
+
+</div><!-- end app-wrapper -->
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <h3 id="taskModalTitle">Add Task</h3>
+    <div class="form-field">
+      <label>Task Name</label>
+      <input type="text" id="taskNameInput" placeholder="e.g. Review lecture notes" />
+    </div>
+    <div class="form-field">
+      <label>Category</label>
+      <select id="taskCatInput">
+        <option value="Study">📖 Study</option>
+        <option value="Health">💪 Health</option>
+        <option value="Work">💼 Work</option>
+        <option value="Personal">🌱 Personal</option>
+        <option value="Other">🔖 Other</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Reminder Time (optional)</label>
+      <input type="time" id="taskReminderInput" />
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" id="taskModalCancel">Cancel</button>
+      <button class="btn-primary" id="taskModalSave">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- HABIT MODAL -->
+<div class="modal-overlay" id="habitModal">
+  <div class="modal">
+    <h3>Add Habit</h3>
+    <div class="form-field">
+      <label>Habit Name</label>
+      <input type="text" id="habitNameInput" placeholder="e.g. Drink Water" />
+    </div>
+    <div class="form-field">
+      <label>Icon (emoji)</label>
+      <input type="text" id="habitIconInput" placeholder="💧" maxlength="4" />
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" id="habitModalCancel">Cancel</button>
+      <button class="btn-primary" id="habitModalSave">Save Habit</button>
+    </div>
+  </div>
+</div>
+
+<!-- CELEBRATION SCREEN -->
+<div class="celebration" id="celebration">
+  <div class="confetti-wrap" id="confettiWrap"></div>
+  <div class="celebration-emoji">🎉</div>
+  <div class="stars">
+    <span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span><span class="star">⭐</span>
+  </div>
+  <h2>You're Finished Today!<br>Excellent Work! 🚀</h2>
+  <p>You completed everything on your list. Take a moment to be proud of yourself!</p>
+  <div class="celebration-stats">
+    <div class="cel-stat"><div class="cs-num" id="celTasks">0</div><div class="cs-lbl">Tasks Done</div></div>
+    <div class="cel-stat"><div class="cs-num" id="celHabits">0</div><div class="cs-lbl">Habits Done</div></div>
+    <div class="cel-stat"><div class="cs-num" id="celStreak">0</div><div class="cs-lbl">Day Streak</div></div>
+  </div>
+  <button class="close-btn" id="celebrationClose">Continue →</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================
+   FOCUSFLOW — PERSONAL PRODUCTIVITY APP
+   ===================================================== */
+
+// ===== UTILITIES =====
+const $ = id => document.getElementById(id);
+const dateKey = () => new Date().toISOString().slice(0,10); // "YYYY-MM-DD"
+
+function loadData(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function saveData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ===== STATE =====
+let tasks = loadData('ff_tasks', []);
+let habits = loadData('ff_habits', []);
+let completions = loadData('ff_completions', {}); // { "YYYY-MM-DD": { tasks: {id: bool}, habits: {id: bool} } }
+let streak = loadData('ff_streak', { count: 0, lastDate: null });
+let weekHistory = loadData('ff_weekHistory', {}); // { "YYYY-MM-DD": pct }
+
+// ===== DAILY RESET CHECK =====
+function getToday() {
+  return completions[dateKey()] || { tasks: {}, habits: {} };
+}
+function saveToday(data) {
+  completions[dateKey()] = data;
+  saveData('ff_completions', completions);
+}
+
+// ===== STREAK LOGIC =====
+function updateStreak() {
+  const today = dateKey();
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  const todayData = getToday();
+  const allTasksDone = tasks.length > 0 && tasks.every(t => todayData.tasks[t.id]);
+  const allHabitsDone = habits.length === 0 || habits.every(h => todayData.habits[h.id]);
+  const allDone = allTasksDone && allHabitsDone;
+
+  if (allDone) {
+    if (streak.lastDate === yesterday) {
+      streak.count += 1;
+      streak.lastDate = today;
+    } else if (streak.lastDate !== today) {
+      streak.count = 1;
+      streak.lastDate = today;
+    }
+  } else {
+    // Don't reset until midnight passes without completion
+  }
+  saveData('ff_streak', streak);
+  $('streakNum').textContent = streak.count;
+}
+
+// ===== SCORE =====
+function calcScore() {
+  const today = getToday();
+  const total = tasks.length + habits.length;
+  const done = Object.values(today.tasks).filter(Boolean).length +
+               Object.values(today.habits).filter(Boolean).length;
+  return { done, total, pct: total > 0 ? Math.round((done/total)*100) : 0 };
+}
+
+function updateScore() {
+  const { done, total, pct } = calcScore();
+  $('scoreValue').textContent = pct + '%';
+  $('scoreSub').textContent = `${done} of ${total} items completed`;
+  $('progressBar').style.width = pct + '%';
+  updateStreak();
+  // Save to week history
+  weekHistory[dateKey()] = pct;
+  saveData('ff_weekHistory', weekHistory);
+  // Check celebration
+  if (total > 0 && done === total) {
+    triggerCelebration(done, pct);
+  }
+}
+
+// ===== RENDER TASKS =====
+function renderTasks() {
+  const list = $('taskList');
+  const today = getToday();
+  list.innerHTML = '';
+
+  if (tasks.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div>No tasks yet — add your first fixed task!</div>`;
+    return;
+  }
+
+  const catIcons = { Study:'📖', Health:'💪', Work:'💼', Personal:'🌱', Other:'🔖' };
+  tasks.forEach(task => {
+    const done = !!today.tasks[task.id];
+    const card = document.createElement('div');
+    card.className = 'task-card' + (done ? ' done' : '');
+    card.innerHTML = `
+      <label class="check-wrap" title="Mark complete">
+        <input type="checkbox" ${done ? 'checked' : ''} data-id="${task.id}" />
+        <div class="check-box">✓</div>
+      </label>
+      <div class="task-info">
+        <div class="task-name">${catIcons[task.cat] || '🔖'} ${escHtml(task.name)}</div>
+        <div class="task-meta">
+          <span>${task.cat}</span>
+          ${task.reminder ? `<span class="reminder-badge">⏰ ${task.reminder}</span>` : ''}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="task-action-btn edit" data-id="${task.id}" title="Edit">✏️</button>
+        <button class="task-action-btn" data-id="${task.id}" data-del="true" title="Delete">🗑</button>
+      </div>`;
+    list.appendChild(card);
+  });
+
+  // Checkbox events
+  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', e => {
+      const id = e.target.dataset.id;
+      const d = getToday();
+      d.tasks[id] = e.target.checked;
+      saveToday(d);
+      renderTasks();
+      updateScore();
+      renderWeekly();
+    });
+  });
+  // Delete / Edit
+  list.querySelectorAll('.task-action-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const id = btn.dataset.id;
+      if (btn.dataset.del) {
+        tasks = tasks.filter(t => t.id !== id);
+        saveData('ff_tasks', tasks);
+        renderTasks(); updateScore();
+        showToast('Task removed');
+      } else {
+        openEditTask(id);
+      }
+    });
+  });
+}
+
+// ===== RENDER HABITS =====
+function renderHabits() {
+  const grid = $('habitGrid');
+  const today = getToday();
+  grid.innerHTML = '';
+  const doneCnt = habits.filter(h => today.habits[h.id]).length;
+  $('habitsCount').textContent = `${doneCnt} of ${habits.length} completed`;
+
+  if (habits.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🌱</div>Add habits to track daily!</div>`;
+    return;
+  }
+  habits.forEach(habit => {
+    const done = !!today.habits[habit.id];
+    const card = document.createElement('div');
+    card.className = 'habit-card' + (done ? ' done' : '');
+    card.innerHTML = `
+      <button class="habit-del" data-id="${habit.id}" title="Remove">✕</button>
+      <div class="habit-icon">${habit.icon || '⭐'}</div>
+      <div class="habit-name">${escHtml(habit.name)}</div>
+      <div class="habit-check">✓</div>`;
+    // Toggle
+    card.addEventListener('click', e => {
+      if (e.target.classList.contains('habit-del') || e.target.closest('.habit-del')) return;
+      const d = getToday();
+      d.habits[habit.id] = !d.habits[habit.id];
+      saveToday(d);
+      renderHabits(); updateScore(); renderWeekly();
+    });
+    // Delete
+    card.querySelector('.habit-del').addEventListener('click', e => {
+      e.stopPropagation();
+      habits = habits.filter(h => h.id !== habit.id);
+      saveData('ff_habits', habits);
+      renderHabits(); updateScore();
+      showToast('Habit removed');
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ===== RENDER WEEKLY =====
+function renderWeekly() {
+  const container = $('weekBars');
+  container.innerHTML = '';
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  // Build 7-day window ending today
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    const pct = weekHistory[key] ?? 0;
+    const isToday = i === 0;
+    const dayName = days[d.getDay()];
+    const wrap = document.createElement('div');
+    wrap.className = 'week-bar-wrap';
+    wrap.innerHTML = `
+      <div class="week-bar-inner">
+        <div class="week-bar${isToday ? ' today' : ''}${pct === 0 ? ' zero' : ''}" style="height:${pct}%"></div>
+      </div>
+      <div class="week-pct">${pct}%</div>
+      <div class="week-day">${dayName}</div>`;
+    container.appendChild(wrap);
+  }
+}
+
+// ===== CELEBRATION =====
+let celebShown = false;
+function triggerCelebration(tasksDone, pct) {
+  if (celebShown) return;
+  celebShown = true;
+  const cel = $('celebration');
+  const today = getToday();
+  $('celTasks').textContent = Object.values(today.tasks).filter(Boolean).length;
+  $('celHabits').textContent = Object.values(today.habits).filter(Boolean).length;
+  $('celStreak').textContent = streak.count;
+  makeConfetti();
+  cel.classList.add('show');
+}
+
+function makeConfetti() {
+  const wrap = $('confettiWrap');
+  wrap.innerHTML = '';
+  const colors = ['#52b788','#e9c46a','#e76f51','#9b93e8','#f4a261','#2a9d8f'];
+  for (let i = 0; i < 40; i++) {
+    const d = document.createElement('div');
+    d.className = 'confetti-dot';
+    d.style.cssText = `
+      left:${Math.random()*100}%;
+      top:-10px;
+      background:${colors[i%colors.length]};
+      animation-duration:${2+Math.random()*3}s;
+      animation-delay:${Math.random()*2}s;
+      transform:rotate(${Math.random()*360}deg);
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+    `;
+    wrap.appendChild(d);
+  }
+}
+
+$('celebrationClose').addEventListener('click', () => {
+  $('celebration').classList.remove('show');
+});
+
+// Reset celebration flag at midnight
+setInterval(() => {
+  const now = new Date();
+  if (now.getHours() === 0 && now.getMinutes() === 0) {
+    celebShown = false;
+  }
+}, 60000);
+
+// ===== TASK MODAL =====
+let editingTaskId = null;
+$('addTaskBtn').addEventListener('click', () => {
+  editingTaskId = null;
+  $('taskModalTitle').textContent = 'Add Task';
+  $('taskNameInput').value = '';
+  $('taskCatInput').value = 'Study';
+  $('taskReminderInput').value = '';
+  $('taskModal').classList.add('open');
+  setTimeout(() => $('taskNameInput').focus(), 100);
+});
+$('taskModalCancel').addEventListener('click', () => $('taskModal').classList.remove('open'));
+$('taskModal').addEventListener('click', e => { if (e.target === $('taskModal')) $('taskModal').classList.remove('open'); });
+
+$('taskModalSave').addEventListener('click', () => {
+  const name = $('taskNameInput').value.trim();
+  if (!name) { showToast('Please enter a task name'); return; }
+  if (editingTaskId) {
+    const t = tasks.find(t => t.id === editingTaskId);
+    if (t) { t.name = name; t.cat = $('taskCatInput').value; t.reminder = $('taskReminderInput').value; }
+    showToast('Task updated');
+  } else {
+    const task = { id: uid(), name, cat: $('taskCatInput').value, reminder: $('taskReminderInput').value };
+    tasks.push(task);
+    scheduleReminder(task);
+    showToast('Task added!');
+  }
+  saveData('ff_tasks', tasks);
+  $('taskModal').classList.remove('open');
+  renderTasks(); updateScore(); renderWeekly();
+});
+$('taskNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('taskModalSave').click(); });
+
+function openEditTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  editingTaskId = id;
+  $('taskModalTitle').textContent = 'Edit Task';
+  $('taskNameInput').value = t.name;
+  $('taskCatInput').value = t.cat;
+  $('taskReminderInput').value = t.reminder || '';
+  $('taskModal').classList.add('open');
+}
+
+// ===== HABIT MODAL =====
+$('addHabitBtn').addEventListener('click', () => {
+  $('habitNameInput').value = '';
+  $('habitIconInput').value = '';
+  $('habitModal').classList.add('open');
+  setTimeout(() => $('habitNameInput').focus(), 100);
+});
+$('habitModalCancel').addEventListener('click', () => $('habitModal').classList.remove('open'));
+$('habitModal').addEventListener('click', e => { if (e.target === $('habitModal')) $('habitModal').classList.remove('open'); });
+$('habitModalSave').addEventListener('click', () => {
+  const name = $('habitNameInput').value.trim();
+  if (!name) { showToast('Please enter a habit name'); return; }
+  const icon = $('habitIconInput').value.trim() || '⭐';
+  habits.push({ id: uid(), name, icon });
+  saveData('ff_habits', habits);
+  $('habitModal').classList.remove('open');
+  renderHabits(); updateScore(); renderWeekly();
+  showToast('Habit added!');
+});
+$('habitNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('habitModalSave').click(); });
+
+// ===== REMINDER / NOTIFICATIONS =====
+$('notifBtn').addEventListener('click', () => {
+  if (!('Notification' in window)) { showToast('Notifications not supported'); return; }
+  Notification.requestPermission().then(p => {
+    showToast(p === 'granted' ? 'Notifications enabled! ✓' : 'Notifications not permitted');
+  });
+});
+
+function scheduleReminder(task) {
+  if (!task.reminder || Notification.permission !== 'granted') return;
+  const [h, m] = task.reminder.split(':').map(Number);
+  const now = new Date();
+  let fire = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+  if (fire < now) fire.setDate(fire.getDate() + 1);
+  const delay = fire - now;
+  setTimeout(() => {
+    const today = getToday();
+    if (!today.tasks[task.id]) {
+      new Notification('FocusFlow Reminder', { body: `Time for: ${task.name}`, icon: '📚' });
+    }
+    // Schedule same time tomorrow (rough; page must be open)
+    scheduleReminder(task);
+  }, delay);
+}
+
+// Schedule reminders on load
+function scheduleAllReminders() {
+  if (Notification.permission === 'granted') {
+    tasks.forEach(scheduleReminder);
+  }
+}
+
+// ===== NAV TABS =====
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    $('tab-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'weekly') renderWeekly();
+  });
+});
+
+// ===== DARK MODE =====
+const themeToggle = $('themeToggle');
+let darkMode = loadData('ff_dark', false);
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  themeToggle.textContent = darkMode ? '🌙' : '☀';
+}
+applyTheme();
+themeToggle.addEventListener('click', () => {
+  darkMode = !darkMode;
+  saveData('ff_dark', darkMode);
+  applyTheme();
+});
+
+// ===== DATE LABEL =====
+function setDateLabel() {
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  $('dateLabel').textContent = new Date().toLocaleDateString(undefined, opts);
+}
+
+// ===== MIDNIGHT RESET CHECK =====
+function checkMidnightReset() {
+  const last = loadData('ff_lastDate', null);
+  const today = dateKey();
+  if (last && last !== today) {
+    // New day — record yesterday's final score if not yet saved
+    const yesterdayKey = last;
+    if (weekHistory[yesterdayKey] === undefined) {
+      weekHistory[yesterdayKey] = 0;
+      saveData('ff_weekHistory', weekHistory);
+    }
+    celebShown = false;
+  }
+  saveData('ff_lastDate', today);
+}
+
+// ===== HTML ESCAPE =====
+function escHtml(str) {
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ===== INIT =====
+function init() {
+  checkMidnightReset();
+  setDateLabel();
+  renderTasks();
+  renderHabits();
+  renderWeekly();
+  updateScore();
+  scheduleAllReminders();
+  // Check midnight every minute
+  setInterval(() => {
+    checkMidnightReset();
+    setDateLabel();
+  }, 60000);
+}
+
+init();
+</script>
+</body>
+</html>
